@@ -66,6 +66,30 @@ class BuildTest(unittest.TestCase):
         self.assertIn("<b>6</b> public repositories", readme)
         self.assertIn("## Brightest stars", readme)
 
+    def test_galaxy_labels_never_overlap(self):
+        # Eight repos with long names: every label stays inside the card, no two overlap.
+        import re
+        p = copy.deepcopy(FIXTURE)
+        nodes = p["data"]["user"]["repositories"]["nodes"]
+        base = nodes[0]
+        long_names = ["invented-long-repository-name-%d" % i for i in range(8)]
+        p["data"]["user"]["repositories"]["nodes"] = [dict(copy.deepcopy(base), name=n) for n in long_names]
+        self.run_build(p)
+        svg = (self.tmp / "assets" / "galaxy.svg").read_text(encoding="utf-8")
+        boxes = []
+        for m in re.finditer(r'<text x="([\d.]+)" y="([\d.]+)" text-anchor="(start|end)"[^>]*>([^<]+)<tspan[^>]*>★ (\d+)', svg):
+            x, y, anchor, name, stars = float(m[1]), float(m[2]), m[3], m[4].strip(), m[5]
+            width = (len(name) + len(stars) + 3) * 6.8
+            x1 = x if anchor == "start" else x - width
+            self.assertGreaterEqual(x1, 12)
+            self.assertLessEqual(x1 + width, 840 - 12)
+            boxes.append((x1, x1 + width, y))
+        self.assertEqual(len(boxes), 8)
+        for i, a in enumerate(boxes):
+            for b in boxes[i + 1:]:
+                overlap_x = min(a[1], b[1]) - max(a[0], b[0]) > 0
+                self.assertFalse(overlap_x and abs(a[2] - b[2]) < 14, (a, b))
+
     def test_profile_repo_is_left_out(self):
         s = self.run_build()
         self.assertNotIn("octo-dev", [r["name"] for r in s["repos"]])
