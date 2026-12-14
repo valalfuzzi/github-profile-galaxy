@@ -1,5 +1,7 @@
 [Español](README.es.md) · **English**
 
+![github-profile-galaxy](assets/banner-en.png)
+
 # GitHub Profile Galaxy
 
 A GitHub profile README that redraws itself every day from your public repositories.
