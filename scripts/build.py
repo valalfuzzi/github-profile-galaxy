@@ -307,18 +307,26 @@ def galaxy(s: dict, c: dict) -> str:
         a = -math.pi / 2 + 0.35 + 2 * math.pi * k / len(shown)
         X, Y = project((150 + 45 * (k % 2)) * math.cos(a), (150 + 45 * (k % 2)) * math.sin(a))
         size = 2.6 + 1.6 * math.log2(1 + repo["stargazerCount"])
-        text_w = (len(repo["name"]) + len(str(repo["stargazerCount"])) + 3) * 6.6
+        text_w = (len(repo["name"]) + len(str(repo["stargazerCount"])) + 3) * 6.8
         gap = size + 6
-        if X + gap + text_w < w - 12:
-            anchor, x1 = "start", X + gap
-        else:
-            anchor, x1 = "end", X - gap - text_w
-        ly = min(max(Y + 3.5, 24), h - 24)
-        for _ in range(6):
-            if not any(x1 < bx2 and x1 + text_w > bx1 and abs(ly - by) < 14
-                       for bx1, bx2, by in boxes):
-                break
-            ly += 14 if Y < cy else -14
+        base = min(max(Y + 3.5, 24), h - 24)
+
+        def spot(side: str, ly: float) -> tuple:
+            x1 = X + gap if side == "start" else X - gap - text_w
+            return side, x1, ly
+
+        def clash(x1: float, ly: float) -> float:
+            if x1 < 12 or x1 + text_w > w - 12 or ly < 20 or ly > h - 20:
+                return 1e9
+            return sum(max(0.0, min(x1 + text_w, b2) - max(x1, b1)) * max(0.0, 16 - abs(ly - by))
+                       for b1, b2, by in boxes)
+
+        # Try the natural side first, then the other side, then nudge up and down
+        # in small steps; keep the first free spot (or the least crowded one).
+        first = "start" if X + gap + text_w < w - 12 else "end"
+        other = "end" if first == "start" else "start"
+        tries = [spot(sd, base + d) for d in (0, 16, -16, 32, -32, 48, -48) for sd in (first, other)]
+        anchor, x1, ly = min(tries, key=lambda t: (clash(t[1], t[2]) > 0, clash(t[1], t[2]), abs(t[2] - base)))
         boxes.append((x1, x1 + text_w, ly))
         tx = x1 if anchor == "start" else x1 + text_w
         labels.append(
