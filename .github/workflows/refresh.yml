@@ -1,0 +1,31 @@
+name: Refresh profile cards
+
+on:
+  schedule:
+    - cron: "0 6 * * *"   # every day at 06:00 UTC
+  workflow_dispatch:       # the "Run workflow" button
+
+# The only permission: write to this repository's own files.
+permissions:
+  contents: write
+
+jobs:
+  build:
+    # Runs only in your profile repo (named exactly like your username),
+    # so it never overwrites the template's own README.
+    if: github.event.repository.name == github.repository_owner
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/build.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Commit if anything changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md assets
+          git diff --cached --quiet || (git commit -m "chore: refresh profile cards" && git push)

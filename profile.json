@@ -1,0 +1,24 @@
+{
+  "_edit_me": "Everything in this file is yours to change. Leave username empty and the GitHub Action uses the repo owner. {username} in a link is replaced with your username.",
+  "username": "",
+  "name": "Your Name",
+  "tagline": "One line about you",
+  "max_projects": 6,
+  "sections": {
+    "projects": "Brightest stars",
+    "stack": "Elements",
+    "links": "Transmission"
+  },
+  "colors": {
+    "accent": "#8b8cff",
+    "accent_light": "#a5b4fc",
+    "sky": ["#0d1230", "#070a18"],
+    "glows": ["#6d5dfc", "#b14fd8", "#1fb6a6", "#e0566b"]
+  },
+  "links": [
+    {"icon": "github", "label": "GitHub", "value": "@{username}", "url": "https://github.com/{username}"},
+    {"icon": "web", "label": "Website", "value": "example.com", "url": "https://example.com"},
+    {"icon": "mail", "label": "Newsletter", "value": "Your newsletter", "url": "https://example.com/newsletter"},
+    {"icon": "in", "label": "LinkedIn", "value": "your-handle", "url": "https://www.linkedin.com/in/your-handle/"}
+  ]
+}
